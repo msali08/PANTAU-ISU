@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pantau Isu Harian</title>
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#4b25a9"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="ikon-192.png"><link rel="apple-touch-icon" href="ikon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#140b2b);--ink:light-dark(#1d1238,#f3effc);--soft:light-dark(#5d5278,#b9adda);--line:light-dark(#e2dbf3,#38295f);--zone:light-dark(#f3effc,#20143f);--brand:#4b25a9;--bar:light-dark(#4b25a9,#9d80f0);--y:#ffe600}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding:28px max(5vw,16px)}.in{max-width:1080px;margin:auto}
+h1,h2{font-family:Anton,Impact,sans-serif;font-weight:400;line-height:1.12;margin:0}h2{font-size:26px}p{margin:0}
+a{color:inherit}button,select,input{font:inherit;color:inherit;min-height:44px;border-radius:6px;border:1px solid var(--line);background:var(--bg);padding:0 14px}
+button{cursor:pointer;font-weight:600}:focus-visible{outline:3px solid var(--y);outline-offset:2px;box-shadow:0 0 0 2px #1d1238}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--brand);color:#fff}header .top{display:flex;gap:12px;justify-content:space-between;align-items:center;flex-wrap:wrap;margin-bottom:26px}
+header b{font-size:17px}header select{background:#fff;color:#1d1238;border:0;font-weight:600}
+h1{font-size:clamp(32px,6vw,52px);max-width:20ch;text-wrap:balance}#sub{margin-top:14px;max-width:62ch;color:#e9e1ff}#sub mark{background:var(--y);color:#1d1238;padding:0 5px;font-weight:700}
+</style>
+<header class="band"><div class="in"><div class="top"><b>Pantau Isu Harian</b><label>Update <select id="tgl" aria-label="Pilih waktu update"></select></label></div>
+<h1 id="judul">Memuat isu hari ini…</h1><p id="sub"></p></div></header>
+<style>
+.alat{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}.alat input{flex:1 1 200px;font-size:16px}
+details.isu{border-top:1px solid var(--line)}details.isu:last-child{border-bottom:1px solid var(--line)}
+.isu summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:34px minmax(0,1fr) 62px;gap:4px 12px;padding:16px 0;align-items:start}.isu summary::-webkit-details-marker{display:none}
+.no{font:24px/1.2 Anton,Impact,sans-serif;color:var(--bar)}.nm{font-weight:700;font-size:18px;line-height:1.3}.skor{font:28px/1.1 Anton,Impact,sans-serif;text-align:right}
+.meta{color:var(--soft);font-size:14px;margin-top:3px}.tag{background:var(--y);color:#1d1238;font-weight:700;padding:1px 6px;margin-left:6px;font-size:13px;white-space:nowrap}
+.rel{grid-column:2/4;height:10px;background:var(--zone);margin-top:6px}.rel i{display:block;height:100%;background:var(--bar)}
+.isi{padding:2px 0 24px 46px;display:grid;gap:16px}.isi>p{max-width:68ch}.dua{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}.dua div{background:var(--zone);padding:14px 16px}.dua b{display:block;margin-bottom:3px}
+.isi ul{margin:0;padding:0;list-style:none}.isi li{padding:9px 0;border-top:1px solid var(--line);line-height:1.4}.isi li small{display:block;color:var(--soft);font-size:13px;margin-top:2px}
+@media(max-width:560px){.isi{padding-left:0}}
+</style>
+<main class="band"><div class="in"><div class="alat"><input id="cari" type="search" placeholder="Cari isu atau judul" aria-label="Cari isu atau judul"><select id="kat" aria-label="Kategori"></select><button id="salin">Salin 10 teratas</button></div><div id="daftar"></div></div></main>
+<style>
+.bawah{background:var(--zone)}.kol{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:36px}.kol dl{margin:14px 0 0}.kol dt{font-weight:700;display:flex;justify-content:space-between;gap:12px}.kol dd{margin:2px 0 14px;color:var(--soft);font-size:15px}.kol h2+p{margin-top:14px}
+</style>
+<section class="band bawah"><div class="in kol"><div><h2>Kondisi sumber</h2><dl id="sumber"></dl></div>
+<div><h2>Cara hitung skor ramai</h2><dl><dt><span>Sebaran media</span><span>maks. 40</span></dt><dd>10 poin untuk tiap media yang memberitakan.</dd><dt><span>Jumlah artikel</span><span>maks. 30</span></dt><dd>3 poin per artikel, sampai 10 artikel.</dd><dt><span>Terpopuler</span><span>maks. 20</span></dt><dd>20 poin kalau masuk 5 besar terpopuler di salah satu media, 14 untuk peringkat 6–10, 8 di bawahnya.</dd><dt><span>Kebaruan</span><span>maks. 10</span></dt><dd>10 poin kalau artikel terbaru umurnya di bawah 6 jam, 6 poin di bawah 12 jam, sisanya 3.</dd></dl><p>Yang dihitung: artikel 24 jam terakhir dan yang sedang masuk terpopuler. Skor mengukur ramainya pemberitaan, bukan jumlah pembaca atau percakapan media sosial.</p><p style="margin-top:10px">Tanda baru, naik, dan turun dibandingkan dengan update sebelumnya.</p></div></div></section>
+<script>
+{const M={cnn:'CNN Indonesia',detik:'Detik',kompas:'Kompas',katadata:'Katadata'},$=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const fmt=(iso,o)=>new Intl.DateTimeFormat('id-ID',{timeZone:'Asia/Jakarta',...o}).format(new Date(iso));
+const tglP=t=>fmt(t+'T12:00:00+07:00',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+const jam=w=>fmt(w,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+let hari=[],pilih='',buka=new Set();
+function skor(x,upd){const A=x.artikel||[],media=new Set(A.map(a=>a.media)).size,p=Math.min(...A.map(a=>+a.populer||99)),w=Math.max(0,...A.filter(a=>a.waktu).map(a=>+new Date(a.waktu))),u=(new Date(upd)-w)/36e5;
+return Math.min(40,media*10)+Math.min(30,A.length*3)+(p<=5?20:p<=10?14:p<99?8:0)+(!A.length?0:u<6?10:u<12?6:3)}
+const urut=d=>(d.isu||[]).map(x=>({...x,s:skor(x,d.diperbarui)})).sort((a,b)=>b.s-a.s||(b.artikel||[]).length-(a.artikel||[]).length);
+const hit=x=>{const n={};for(const a of x.artikel||[])n[a.media]=(n[a.media]||0)+1;return Object.keys(M).filter(m=>n[m]).map(m=>M[m]+' '+n[m]).join(' · ')};
+const kini=()=>hari.find(h=>h.diperbarui===pilih)||hari[0];
+function lama(d){const h=hari[hari.indexOf(d)+1];return h&&new Map(urut(h).map((x,i)=>[x.id,i+1]))}
+function gambar(){const d=kini();if(!d)return;const L=urut(d),old=lama(d),q=$('cari').value.trim().toLowerCase(),k=$('kat').value;
+const tampil=L.map((x,i)=>({x,n:i+1})).filter(({x})=>(!k||x.kategori===k)&&(!q||JSON.stringify([x.judul,x.ringkas,(x.artikel||[]).map(a=>a.judul)]).toLowerCase().includes(q)));
+$('daftar').innerHTML=tampil.map(({x,n})=>{const o=old?.get(x.id),t=!old?'':o==null?'baru':o>n?'naik '+(o-n):o<n?'turun '+(n-o):'';
+return `<details class="isu" id="isu-${esc(x.id)}" data-id="${esc(x.id)}"${buka.has(x.id)?' open':''}><summary><span class="no">${n}</span><span><span class="nm">${esc(x.judul)}</span>${t?`<span class="tag">${t}</span>`:''}<span class="meta" style="display:block">${esc(x.kategori)} · ${hit(x)}</span></span><span class="skor">${x.s}</span><span class="rel"><i style="width:${x.s}%"></i></span></summary><div class="isi"><p>${esc(x.ringkas)}</p><div class="dua"><div><b>Yang ditunggu</b>${esc(x.lanjut)}</div><div><b>Perlu dicek</b>${esc(x.cek)}</div></div><ul>${(x.artikel||[]).map(a=>`<li>${/^https:\/\//.test(a.url||'')?`<a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.judul)}</a>`:esc(a.judul)}<small>${esc(M[a.media]||a.media)} · ${a.waktu?(a.kira?'sekitar ':'')+jam(a.waktu):'jam tidak terbaca'}${a.populer?' · terpopuler #'+esc(a.populer):''}${a.url?'':' · tautan belum terbaca'}</small></li>`).join('')}</ul></div></details>`}).join('')||'<p>Tidak ada isu yang cocok. Coba kata lain atau pilih semua kategori.</p>';}
+function semua(){const d=kini();if(!d){$('judul').textContent='Belum ada data isu';$('sub').textContent='Hasil pantauan muncul di sini setelah pemantauan pertama jalan.';return}
+const L=urut(d);pilih=d.diperbarui;$('tgl').innerHTML=hari.map(h=>`<option value="${esc(h.diperbarui)}"${h.diperbarui===pilih?' selected':''}>${fmt(h.diperbarui,{weekday:'short',day:'numeric',month:'short'})}, ${fmt(h.diperbarui,{hour:'2-digit',minute:'2-digit'})}</option>`).join('');
+$('judul').textContent=L[0]?L[0].judul+' paling ramai':'Belum ada isu';
+const n=L.reduce((s,x)=>s+(x.artikel||[]).length,0);$('sub').innerHTML=L[0]?`Skor <mark>${L[0].s} dari 100</mark>. Disusul ${L.slice(1,3).map(x=>esc(x.judul)).join(' dan ')}. ${L.length} isu dari ${n} artikel, diperbarui ${fmt(d.diperbarui,{hour:'2-digit',minute:'2-digit'})} WIB.`:'';
+const k=$('kat').value,K=[...new Set(L.map(x=>x.kategori))].sort();$('kat').innerHTML='<option value="">Semua kategori</option>'+K.map(x=>`<option${x===k?' selected':''}>${esc(x)}</option>`).join('');
+$('sumber').innerHTML=Object.keys(M).map(m=>{const s=d.sumber?.[m]||{};return `<dt><span>${M[m]}</span><span>${{baik:'Terbaca',sebagian:'Terbaca sebagian',gagal:'Gagal'}[s.status]||'Tidak ada data'}</span></dt><dd>${esc(s.catatan)}</dd>`}).join('');gambar()}
+$('tgl').onchange=e=>{pilih=e.target.value;buka.clear();semua()};$('kat').onchange=gambar;$('cari').oninput=gambar;
+$('daftar').addEventListener('toggle',e=>{const i=e.target.dataset?.id;if(i)e.target.open?buka.add(i):buka.delete(i)},true);
+$('salin').onclick=async()=>{const d=kini();if(!d)return;const t=`Isu ramai ${tglP(d.tanggal)}, update ${fmt(d.diperbarui,{hour:'2-digit',minute:'2-digit'})} WIB\n\n`+urut(d).slice(0,10).map((x,i)=>`${i+1}. ${x.judul} (skor ${x.s}; ${hit(x)})\n${x.ringkas}\nDitunggu: ${x.lanjut}\nCek: ${x.cek}`).join('\n\n');
+try{await navigator.clipboard.writeText(t);$('salin').textContent='Tersalin'}catch{$('salin').textContent='Gagal menyalin'}setTimeout(()=>$('salin').textContent='Salin 10 teratas',2000)};
+async function muat(){try{const r=await fetch('data/semua.json?t='+Math.floor(Date.now()/6e4),{cache:'no-store'});if(!r.ok)throw 0;const baru=(await r.json()).sort((a,b)=>new Date(b.diperbarui)-new Date(a.diperbarui)),ikut=!pilih||pilih===hari[0]?.diperbarui;
+if(hari.length&&baru[0]?.diperbarui===hari[0].diperbarui)return;hari=baru;if(ikut)pilih='';semua()}
+catch{if(!hari.length){$('judul').textContent='Data belum bisa dimuat';$('sub').textContent='Cek koneksi internet, lalu muat ulang halaman ini.'}}}
+muat();setInterval(muat,3e5);document.addEventListener('visibilitychange',()=>{if(!document.hidden)muat()});
+navigator.serviceWorker?.register('sw.js').catch(()=>{})}
+</script></body></html>
